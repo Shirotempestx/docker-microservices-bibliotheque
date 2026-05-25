@@ -1,0 +1,98 @@
+version: "3.9"
+
+services:
+  mongo-auth:
+    image: mongo:7
+    container_name: booklib-mongo-auth
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_auth_data:/data/db
+
+  mongo-book:
+    image: mongo:7
+    container_name: booklib-mongo-book
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_book_data:/data/db
+
+  mongo-borrow:
+    image: mongo:7
+    container_name: booklib-mongo-borrow
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo_borrow_data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: booklib-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  auth-service:
+    build:
+      context: ./backend/auth-service
+    container_name: booklib-auth-service
+    ports:
+      - "3001:3001"
+    environment:
+      MONGO_URI: mongodb://mongo-auth:27017/authdb
+      JWT_SECRET: booklib-dev-secret
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      PORT: 3001
+    depends_on:
+      - mongo-auth
+      - rabbitmq
+
+  book-service:
+    build:
+      context: ./backend/book-service
+    container_name: booklib-book-service
+    ports:
+      - "3002:3002"
+    environment:
+      MONGO_URI: mongodb://mongo-book:27017/bookdb
+      JWT_SECRET: booklib-dev-secret
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      PORT: 3002
+    depends_on:
+      - mongo-book
+      - rabbitmq
+
+  borrow-service:
+    build:
+      context: ./backend/borrow-service
+    container_name: booklib-borrow-service
+    ports:
+      - "3003:3003"
+    environment:
+      MONGO_URI: mongodb://mongo-borrow:27017/borrowdb
+      JWT_SECRET: booklib-dev-secret
+      RABBITMQ_URL: amqp://rabbitmq:5672
+      PORT: 3003
+    depends_on:
+      - mongo-borrow
+      - rabbitmq
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: booklib-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_AUTH_URL: http://localhost:3001
+      VITE_BOOK_URL: http://localhost:3002
+      VITE_BORROW_URL: http://localhost:3003
+    depends_on:
+      - auth-service
+      - book-service
+      - borrow-service
+
+volumes:
+  mongo_auth_data:
+  mongo_book_data:
+  mongo_borrow_data:

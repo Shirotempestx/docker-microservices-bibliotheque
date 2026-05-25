@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #0b1320;
+  --paper: #f6f1e8;
+  --surface: #ffffff;
+  --accent: #e07a5f;
+  --accent-2: #3d5a80;
+  --muted: #6b7280;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Space Grotesk", ui-sans-serif, system-ui;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(224, 122, 95, 0.15), transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(61, 90, 128, 0.15), transparent 45%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(246, 241, 232, 0.7));
+  min-height: 100vh;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: "Fraunces", ui-serif, serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer utilities {
+  .card {
+    @apply rounded-2xl border border-white/60 bg-white/80 shadow-[0_20px_60px_rgba(15,23,42,0.12)];
+  }
+
+  .glass {
+    @apply border border-white/40 bg-white/70 backdrop-blur;
+  }
+
+  .rise-in {
+    animation: riseIn 0.55s ease-out both;
+  }
+
+  .rise-in-delay-1 {
+    animation-delay: 0.1s;
+  }
+
+  .rise-in-delay-2 {
+    animation-delay: 0.2s;
+  }
+
+  .rise-in-delay-3 {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes riseIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

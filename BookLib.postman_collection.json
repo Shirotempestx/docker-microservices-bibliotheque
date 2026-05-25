@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "BookLib",
+    "_postman_id": "b6b64a5b-1a6e-4df3-92ae-7b4b6866d7f5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "auth_url", "value": "http://localhost:3001" },
+    { "key": "book_url", "value": "http://localhost:3002" },
+    { "key": "borrow_url", "value": "http://localhost:3003" },
+    { "key": "admin_token", "value": "" },
+    { "key": "student_token", "value": "" },
+    { "key": "book_id", "value": "" },
+    { "key": "loan_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin1\",\n  \"password\": \"AdminPass123\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": "{{auth_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Admin (save admin_token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin1\",\n  \"password\": \"AdminPass123\"\n}"
+            },
+            "url": "{{auth_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student1\",\n  \"password\": \"StudentPass123\",\n  \"role\": \"student\"\n}"
+            },
+            "url": "{{auth_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Student (save student_token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student1\",\n  \"password\": \"StudentPass123\"\n}"
+            },
+            "url": "{{auth_url}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('student_token', data.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "Create Book (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Hobbit\",\n  \"author\": \"J.R.R. Tolkien\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "url": "{{book_url}}/api/books"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('book_id', data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List All Books",
+          "request": {
+            "method": "GET",
+            "url": "{{book_url}}/api/books"
+          }
+        },
+        {
+          "name": "List Available Books",
+          "request": {
+            "method": "GET",
+            "url": "{{book_url}}/api/books?available=true"
+          }
+        },
+        {
+          "name": "Get Book By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{book_url}}/api/books/{{book_id}}"
+          }
+        },
+        {
+          "name": "Update Book (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Hobbit (Updated)\",\n  \"author\": \"J.R.R. Tolkien\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "url": "{{book_url}}/api/books/{{book_id}}"
+          }
+        },
+        {
+          "name": "Delete Book (admin)",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "url": "{{book_url}}/api/books/{{book_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loans",
+      "item": [
+        {
+          "name": "Borrow Book (student)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"{{book_id}}\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{student_token}}", "type": "string" }]
+            },
+            "url": "{{borrow_url}}/api/loans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('loan_id', data._id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Active Loans",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{student_token}}", "type": "string" }]
+            },
+            "url": "{{borrow_url}}/api/loans?active=true"
+          }
+        },
+        {
+          "name": "Return Loan",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{student_token}}", "type": "string" }]
+            },
+            "url": "{{borrow_url}}/api/loans/{{loan_id}}/return"
+          }
+        },
+        {
+          "name": "Get Returned Loans",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{student_token}}", "type": "string" }]
+            },
+            "url": "{{borrow_url}}/api/loans?active=false"
+          }
+        }
+      ]
+    }
+  ]
+}
